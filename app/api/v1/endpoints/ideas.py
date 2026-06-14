@@ -1,41 +1,58 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.schemas.idea import IdeaCreate, IdeaResponse
+from app.core.database import get_db
+from app.models.idea import Idea
+from app.schemas.idea import IdeaCreate, IdeaResponse, IdeaUpdate
 
 router = APIRouter(prefix="/ideas", tags=["ideas"])
 
-ideas: list[dict] = []
-_next_id = 1
-
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=IdeaResponse)
-async def create_idea(body: IdeaCreate):
-    global _next_id
-    idea = {"id": _next_id, **body.model_dump()}
-    ideas.append(idea)
-    _next_id += 1
+async def create_idea(body: IdeaCreate, db: AsyncSession = Depends(get_db)):
+    idea = Idea(**body.model_dump())
+    db.add(idea)
+    await db.flush()
+    await db.refresh(idea)
     return idea
 
 
 @router.get("", response_model=list[IdeaResponse])
-async def list_ideas(category: str | None = None):
-    if category is None:
-        return ideas
-    return [i for i in ideas if i["category"] == category]
+async def list_ideas(category: str | None = None, db: AsyncSession = Depends(get_db)):
+    query = select(Idea).order_by(Idea.created_at.desc())
+    if category is not None:
+        query = query.where(Idea.category == category)
+    result = await db.execute(query)
+    return result.scalars().all()
 
 
 @router.get("/{idea_id}", response_model=IdeaResponse)
-async def get_idea(idea_id: int):
-    for idea in ideas:
-        if idea["id"] == idea_id:
-            return idea
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")
+async def get_idea(idea_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Idea).where(Idea.id == idea_id))
+    idea = result.scalar_one_or_none()
+    if not idea:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")
+    return idea
+
+
+@router.put("/{idea_id}", response_model=IdeaResponse)
+async def update_idea(idea_id: int, body: IdeaUpdate, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Idea).where(Idea.id == idea_id))
+    idea = result.scalar_one_or_none()
+    if not idea:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")
+    for field, value in body.model_dump(exclude_unset=True).items():
+        setattr(idea, field, value)
+    await db.flush()
+    await db.refresh(idea)
+    return idea
 
 
 @router.delete("/{idea_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_idea(idea_id: int):
-    for index, idea in enumerate(ideas):
-        if idea["id"] == idea_id:
-            ideas.pop(index)
-            return
-    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")
+async def delete_idea(idea_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Idea).where(Idea.id == idea_id))
+    idea = result.scalar_one_or_none()
+    if not idea:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")
+    await db.delete(idea)

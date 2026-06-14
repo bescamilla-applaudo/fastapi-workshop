@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "context7": {
+      "command": "/home/bescamilla/.nvm/versions/node/v24.14.1/bin/npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    }
+  }
+}

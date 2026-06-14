@@ -5,12 +5,36 @@ Your job: build the Ideas API phase by phase using Copilot.
 """
 
 from fastapi import FastAPI, HTTPException, status
+from pydantic import BaseModel, Field, field_validator
 
 app = FastAPI(
     title="Ideas API",
     description="API for managing startup ideas",
     version="0.1.0",
 )
+
+
+class IdeaCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    description: str = ""
+    category: str = Field(default="general", max_length=50)
+    is_public: bool = False
+
+    @field_validator("title")
+    @classmethod
+    def title_not_whitespace(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("title must not be blank")
+        return v
+
+
+class IdeaResponse(BaseModel):
+    id: int
+    title: str
+    description: str
+    category: str
+    is_public: bool
+
 
 ideas: list[dict] = []
 _next_id = 1
@@ -21,23 +45,23 @@ async def health_check():
     return {"status": "ok"}
 
 
-@app.post("/ideas", status_code=status.HTTP_201_CREATED)
-async def create_idea(title: str, description: str = "", category: str = "general"):
+@app.post("/ideas", status_code=status.HTTP_201_CREATED, response_model=IdeaResponse)
+async def create_idea(body: IdeaCreate):
     global _next_id
-    idea = {"id": _next_id, "title": title, "description": description, "category": category}
+    idea = {"id": _next_id, **body.model_dump()}
     ideas.append(idea)
     _next_id += 1
     return idea
 
 
-@app.get("/ideas")
+@app.get("/ideas", response_model=list[IdeaResponse])
 async def list_ideas(category: str | None = None):
     if category is None:
         return ideas
     return [i for i in ideas if i["category"] == category]
 
 
-@app.get("/ideas/{idea_id}")
+@app.get("/ideas/{idea_id}", response_model=IdeaResponse)
 async def get_idea(idea_id: int):
     for idea in ideas:
         if idea["id"] == idea_id:

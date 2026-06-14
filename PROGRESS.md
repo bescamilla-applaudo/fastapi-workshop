@@ -11,18 +11,18 @@
 
 ## Current status
 
-**Active phase:** Setup — Configure the environment
-**Last action:** Workshop configured, ready to start
+**Active phase:** Phase 5 — JWT Authentication
+**Last action:** Phase 4 completed — async SQLAlchemy with SQLite persisting data
 
 ---
 
 ## Setup
 
-- [ ] Created the venv: `python3 -m venv .venv && source .venv/bin/activate`
-- [ ] Installed dependencies: `pip install -e ".[dev]"`
-- [ ] Copied .env: `cp .env.example .env`
-- [ ] Started the app: `uvicorn app.main:app --reload`
-- [ ] Verified Swagger at `http://localhost:8000/docs` — only shows /health
+- [x] Created the venv: `python3 -m venv .venv && source .venv/bin/activate`
+- [x] Installed dependencies: `pip install -e ".[dev]"`
+- [x] Copied .env: `cp .env.example .env`
+- [x] Started the app: `uvicorn app.main:app --reload`
+- [x] Verified Swagger at `http://localhost:8000/docs` — only shows /health
 
 **Validation:** `curl http://localhost:8000/health` → `{"status":"ok"}`
 
@@ -30,11 +30,11 @@
 
 ## Phase 1 — Your first endpoint (in-memory CRUD)
 
-- [ ] Understood Swagger/OpenAPI and why FastAPI generates it automatically
-- [ ] Sent prompt §1.2 and Copilot generated CRUD endpoints in app/main.py
-- [ ] Tested in Swagger: POST, GET, GET/{id}, DELETE work correctly
-- [ ] Understood: FastAPI validates path param types automatically (int vs str)
-- [ ] Tested sending empty body {} and saw the 422 validation error
+- [x] Understood Swagger/OpenAPI and why FastAPI generates it automatically
+- [x] Sent prompt §1.2 and Copilot generated CRUD endpoints in app/main.py
+- [x] Tested in Swagger: POST, GET, GET/{id}, DELETE work correctly
+- [x] Understood: FastAPI validates path param types automatically (int vs str)
+- [x] Tested sending empty body {} and saw the 422 validation error
 
 **Validation:** CRUD works in Swagger — POST 201, GET 200, DELETE 204, 404 on nonexistent id.
 
@@ -42,11 +42,11 @@
 
 ## Phase 2 — Schemas with Pydantic
 
-- [ ] Sent prompt §2 and Copilot created IdeaCreate + IdeaResponse with BaseModel
-- [ ] Endpoints use response_model to control what gets returned
-- [ ] Tested validation: empty title → 422, extra fields → ignored
-- [ ] Added custom validator to reject titles with only whitespace
-- [ ] Understood: Pydantic validates data at the boundary — rejects invalid input before it reaches the logic
+- [x] Sent prompt §2 and Copilot created IdeaCreate + IdeaResponse with BaseModel
+- [x] Endpoints use response_model to control what gets returned
+- [x] Tested validation: empty title → 422, extra fields → ignored
+- [x] Added custom validator to reject titles with only whitespace
+- [x] Understood: Pydantic validates data at the boundary — rejects invalid input before it reaches the logic
 
 **Validation:** POST with `{"title": "   "}` → 422. POST with extra fields → 201 (ignored).
 
@@ -54,11 +54,11 @@
 
 ## Phase 3 — Modular structure with APIRouter
 
-- [ ] Sent prompt §3 and Copilot refactored to app/api/v1/endpoints/ideas.py
-- [ ] main.py now only has FastAPI() + include_router
-- [ ] Schemas are in app/schemas/idea.py
-- [ ] Swagger shows endpoints at /api/v1/ideas/ with tag "ideas"
-- [ ] Compared with solutions/app/api/v1/ — differences noted
+- [x] Sent prompt §3 and Copilot refactored to app/api/v1/endpoints/ideas.py
+- [x] main.py now only has FastAPI() + include_router
+- [x] Schemas are in app/schemas/idea.py
+- [x] Swagger shows endpoints at /api/v1/ideas/ with tag "ideas"
+- [x] Compared with solutions/app/api/v1/ — differences noted
 
 **Validation:** Swagger works at `/docs` with endpoints at `/api/v1/ideas/`.
 
@@ -66,13 +66,13 @@
 
 ## Phase 4 — Database with SQLAlchemy
 
-- [ ] Created app/core/config.py with Settings and pydantic-settings
-- [ ] Created app/core/database.py with async engine + get_db
-- [ ] Created app/models/idea.py with SQLAlchemy model
-- [ ] Updated main.py with lifespan (create_all)
-- [ ] Updated endpoints to use Depends(get_db) + async queries
-- [ ] Added PUT /ideas/{id} with IdeaUpdate (optional fields)
-- [ ] Verified: data persists between uvicorn restarts
+- [x] Created app/core/config.py with Settings and pydantic-settings
+- [x] Created app/core/database.py with async engine + get_db
+- [x] Created app/models/idea.py with SQLAlchemy model
+- [x] Updated main.py with lifespan (create_all)
+- [x] Updated endpoints to use Depends(get_db) + async queries
+- [x] Added PUT /ideas/{id} with IdeaUpdate (optional fields)
+- [x] Verified: data persists between uvicorn restarts
 
 **Validation:** POST idea → restart uvicorn → GET ideas → the idea is still there.
 

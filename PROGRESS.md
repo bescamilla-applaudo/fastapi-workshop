@@ -11,18 +11,18 @@
 
 ## Current status
 
-**Active phase:** Setup — Configure the environment
-**Last action:** Workshop configured, ready to start
+**Active phase:** Phase 2 — Schemas with Pydantic
+**Last action:** Phase 1 completed — in-memory CRUD endpoints working in Swagger
 
 ---
 
 ## Setup
 
-- [ ] Created the venv: `python3 -m venv .venv && source .venv/bin/activate`
-- [ ] Installed dependencies: `pip install -e ".[dev]"`
-- [ ] Copied .env: `cp .env.example .env`
-- [ ] Started the app: `uvicorn app.main:app --reload`
-- [ ] Verified Swagger at `http://localhost:8000/docs` — only shows /health
+- [x] Created the venv: `python3 -m venv .venv && source .venv/bin/activate`
+- [x] Installed dependencies: `pip install -e ".[dev]"`
+- [x] Copied .env: `cp .env.example .env`
+- [x] Started the app: `uvicorn app.main:app --reload`
+- [x] Verified Swagger at `http://localhost:8000/docs` — only shows /health
 
 **Validation:** `curl http://localhost:8000/health` → `{"status":"ok"}`
 
@@ -30,11 +30,11 @@
 
 ## Phase 1 — Your first endpoint (in-memory CRUD)
 
-- [ ] Understood Swagger/OpenAPI and why FastAPI generates it automatically
-- [ ] Sent prompt §1.2 and Copilot generated CRUD endpoints in app/main.py
-- [ ] Tested in Swagger: POST, GET, GET/{id}, DELETE work correctly
-- [ ] Understood: FastAPI validates path param types automatically (int vs str)
-- [ ] Tested sending empty body {} and saw the 422 validation error
+- [x] Understood Swagger/OpenAPI and why FastAPI generates it automatically
+- [x] Sent prompt §1.2 and Copilot generated CRUD endpoints in app/main.py
+- [x] Tested in Swagger: POST, GET, GET/{id}, DELETE work correctly
+- [x] Understood: FastAPI validates path param types automatically (int vs str)
+- [x] Tested sending empty body {} and saw the 422 validation error
 
 **Validation:** CRUD works in Swagger — POST 201, GET 200, DELETE 204, 404 on nonexistent id.
 

@@ -37,6 +37,7 @@ class IdeaResponse(BaseModel):
     description: str
     category: str
     is_public: bool
+    owner_id: int
     created_at: datetime
     updated_at: datetime
 

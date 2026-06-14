@@ -3,15 +3,21 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.dependencies import get_current_user
 from app.models.idea import Idea
+from app.models.user import User
 from app.schemas.idea import IdeaCreate, IdeaResponse, IdeaUpdate
 
 router = APIRouter(prefix="/ideas", tags=["ideas"])
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=IdeaResponse)
-async def create_idea(body: IdeaCreate, db: AsyncSession = Depends(get_db)):
-    idea = Idea(**body.model_dump())
+async def create_idea(
+    body: IdeaCreate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    idea = Idea(**body.model_dump(), owner_id=current_user.id)
     db.add(idea)
     await db.flush()
     await db.refresh(idea)
@@ -19,8 +25,12 @@ async def create_idea(body: IdeaCreate, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("", response_model=list[IdeaResponse])
-async def list_ideas(category: str | None = None, db: AsyncSession = Depends(get_db)):
-    query = select(Idea).order_by(Idea.created_at.desc())
+async def list_ideas(
+    category: str | None = None,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    query = select(Idea).where(Idea.owner_id == current_user.id).order_by(Idea.created_at.desc())
     if category is not None:
         query = query.where(Idea.category == category)
     result = await db.execute(query)
@@ -28,8 +38,14 @@ async def list_ideas(category: str | None = None, db: AsyncSession = Depends(get
 
 
 @router.get("/{idea_id}", response_model=IdeaResponse)
-async def get_idea(idea_id: int, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Idea).where(Idea.id == idea_id))
+async def get_idea(
+    idea_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    result = await db.execute(
+        select(Idea).where(Idea.id == idea_id, Idea.owner_id == current_user.id)
+    )
     idea = result.scalar_one_or_none()
     if not idea:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")
@@ -37,8 +53,15 @@ async def get_idea(idea_id: int, db: AsyncSession = Depends(get_db)):
 
 
 @router.put("/{idea_id}", response_model=IdeaResponse)
-async def update_idea(idea_id: int, body: IdeaUpdate, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Idea).where(Idea.id == idea_id))
+async def update_idea(
+    idea_id: int,
+    body: IdeaUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    result = await db.execute(
+        select(Idea).where(Idea.id == idea_id, Idea.owner_id == current_user.id)
+    )
     idea = result.scalar_one_or_none()
     if not idea:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")
@@ -50,8 +73,14 @@ async def update_idea(idea_id: int, body: IdeaUpdate, db: AsyncSession = Depends
 
 
 @router.delete("/{idea_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_idea(idea_id: int, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Idea).where(Idea.id == idea_id))
+async def delete_idea(
+    idea_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    result = await db.execute(
+        select(Idea).where(Idea.id == idea_id, Idea.owner_id == current_user.id)
+    )
     idea = result.scalar_one_or_none()
     if not idea:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Idea not found")

@@ -11,8 +11,8 @@
 
 ## Current status
 
-**Active phase:** Phase 7 — Testing with pytest
-**Last action:** Phase 6 completed — middleware, CORS, and error handling working
+**Active phase:** Workshop completed!
+**Last action:** Phase 7 completed — all tests passing with pytest
 
 ---
 
@@ -107,11 +107,11 @@
 
 ## Phase 7 — Testing with pytest
 
-- [ ] Created tests/conftest.py with fixtures: engine, session, client, test_user, auth_headers
-- [ ] Created tests/test_auth.py — 7 registration and login tests
-- [ ] Created tests/test_ideas.py — 11 CRUD + auth tests
-- [ ] All tests pass: `pytest tests/ -v`
-- [ ] Compared with solutions/tests/ — differences noted
-- [ ] Understood: dependency_overrides replaces get_db in tests without touching the real DB
+- [x] Created tests/conftest.py with fixtures: engine, session, client, test_user, auth_headers
+- [x] Created tests/test_auth.py — 7 registration and login tests
+- [x] Created tests/test_ideas.py — 11 CRUD + auth tests
+- [x] All tests pass: `pytest tests/ -v`
+- [x] Compared with solutions/tests/ — differences noted
+- [x] Understood: dependency_overrides replaces get_db in tests without touching the real DB
 
 **Validation:** `pytest tests/ -v` → 18+ tests, 0 failures.

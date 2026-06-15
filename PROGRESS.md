@@ -11,8 +11,8 @@
 
 ## Current status
 
-**Active phase:** Phase 6 — Middleware, CORS, and errors
-**Last action:** Phase 5 completed — JWT auth with user isolation working
+**Active phase:** Phase 7 — Testing with pytest
+**Last action:** Phase 6 completed — middleware, CORS, and error handling working
 
 ---
 
@@ -95,11 +95,11 @@
 
 ## Phase 6 — Middleware, CORS, and errors
 
-- [ ] Added logging middleware (method, path, status, duration)
-- [ ] Configured CORS for localhost:3000
-- [ ] Created ResourceNotFoundError with custom exception_handler
-- [ ] Understood: CORS is needed when FE and API are on different ports
-- [ ] Verified logs in uvicorn terminal
+- [x] Added logging middleware (method, path, status, duration)
+- [x] Configured CORS for localhost:3000
+- [x] Created ResourceNotFoundError with custom exception_handler
+- [x] Understood: CORS is needed when FE and API are on different ports
+- [x] Verified logs in uvicorn terminal
 
 **Validation:** Each request appears in logs. CORS headers present in OPTIONS.
 
